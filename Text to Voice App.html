@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text to Speech - Multi Language</title>
+<style>
+    body { font-family: sans-serif; padding: 20px; background: #f0f4f8; }
+    h2 { margin-bottom: 15px; }
+    textarea { width:100%; height:150px; padding:10px; font-size:16px; margin-bottom:10px; border-radius:8px; }
+    select, input[type=range], button { width:100%; margin-bottom:10px; padding:10px; font-size:16px; border-radius:8px; border:1px solid #ccc; }
+    button { cursor:pointer; background:#4f46e5; color:white; border:none; }
+    button:hover { background:#6366f1; }
+    @media(max-width:600px){ textarea, select, input[type=range], button { font-size:14px; padding:8px; } }
+</style>
+</head>
+<body>
+
+<h2>Text to Speech - Multi Language</h2>
+<textarea id="textInput" placeholder="Type your text here..."></textarea>
+
+<label for="languageSelect">Select Language</label>
+<select id="languageSelect">
+  <option value="en-US">English</option>
+  <option value="ar">Arabic</option>
+  <option value="zh-CN">Chinese</option>
+  <option value="de-DE">German</option>
+  <option value="fr-FR">French</option>
+</select>
+
+<label for="rate">Speed</label>
+<input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+
+<button id="speakBtn">🔊 Speak</button>
+<button id="stopBtn">⏹ Stop</button>
+
+<script>
+const textInput = document.getElementById('textInput');
+const languageSelect = document.getElementById('languageSelect');
+const rateInput = document.getElementById('rate');
+const speakBtn = document.getElementById('speakBtn');
+const stopBtn = document.getElementById('stopBtn');
+
+let audio = null;
+let synth = window.speechSynthesis;
+
+// Languages that require Google Translate TTS
+const googleTTS = ['ar','zh-CN'];
+
+speakBtn.addEventListener('click', () => {
+    const text = textInput.value.trim();
+    if(!text) return alert("Please enter some text!");
+    const lang = languageSelect.value;
+    const speed = parseFloat(rateInput.value);
+
+    // Stop previous speech
+    if(audio){ audio.pause(); audio = null; }
+    if(synth.speaking) synth.cancel();
+
+    if(googleTTS.includes(lang)){
+        // Use Google Translate TTS
+        const shortLang = lang.split('-')[0]; // ar or zh
+        audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${shortLang}&client=tw-ob`);
+        audio.play().catch(err => alert("Playback failed: " + err));
+    } else {
+        // Use browser TTS
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang;
+        utter.rate = speed;
+        synth.speak(utter);
+    }
+});
+
+stopBtn.addEventListener('click', () => {
+    if(audio){ audio.pause(); audio=null; }
+    if(synth.speaking) synth.cancel();
+});
+</script>
+
+</body>
+</html>
